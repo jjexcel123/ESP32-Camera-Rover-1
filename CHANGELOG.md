@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 - Arduino sketch layout
+
+- Name the root sketch after the repository so Arduino IDE can open the root folder as a sketch.
+- Document a USB erase/reflash recovery path if generated credentials are lost before the reset button is mapped.
+
 ## 0.1.1 - Pin-map and settings validation
 
 - Reject duplicate/colliding camera and motor GPIO assignments before hardware initialization.

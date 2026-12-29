@@ -5,7 +5,7 @@
 The initial supported baseline is **Arduino-ESP32 core 3.0.7** (pinned for reproducibility). Arduino-ESP32's bundled `WebServer`, `DNSServer`, `Preferences`, `Update`, Wi-Fi APIs, and `esp_camera` are used; the project adds no third-party library dependencies.
 
 1. Install Arduino IDE 2.x and Espressif's `esp32` Boards Manager package version 3.0.7.
-2. Open `RoverFirmware.ino`; choose the board definition matching the physical module. A generic ESP32-S3 Dev Module is only a starting point.
+2. Ensure the sketch directory is named `ESP32-Camera-Rover-1` to match `ESP32-Camera-Rover-1.ino`, then open that sketch. Choose the board definition matching the physical module. A generic ESP32-S3 Dev Module is only a starting point.
 3. Configure 16 MB flash and OPI PSRAM to match the N16R8 module. Select the custom partition table from `partitions.csv` (two OTA app slots, each 6 MB). Confirm these menu choices against the board.
 4. Review/edit `include/BoardConfig.h`; do not invent GPIOs. The shipped `-1` assignments intentionally disable motors and camera.
 5. Compile and upload over USB/serial. Keep a recovery USB connection available.

@@ -1,6 +1,6 @@
 # RoverFirmware
 
-Version `0.1.1` starter firmware for a two-motor ESP32-S3/OV2640 rover using an L298N.
+Version `0.1.2` starter firmware for a two-motor ESP32-S3/OV2640 rover using an L298N.
 
 **Hardware-specific GPIO assignments are deliberately unconfigured.** All motor and camera pins are `-1` in [`include/BoardConfig.h`](include/BoardConfig.h), which disables those outputs safely until you verify the exact board pinout. The AP, portal, settings, UI, and OTA code can be built independently of that mapping.
 
@@ -18,7 +18,7 @@ Version `0.1.1` starter firmware for a two-motor ESP32-S3/OV2640 rover using an 
 ## First build
 
 1. Use Arduino IDE 2.x and install **esp32 by Espressif Systems version 3.0.7** through Boards Manager. No third-party Arduino libraries are used.
-2. Open `RoverFirmware.ino` from this sketch folder. Select the ESP32-S3 Dev Module or the closest matching board definition.
+2. Download/clone the repository and ensure its sketch folder is named `ESP32-Camera-Rover-1` (same as the `.ino` basename). Open `ESP32-Camera-Rover-1.ino`. Select the ESP32-S3 Dev Module or the closest matching board definition.
 3. Set the flash size to 16 MB, PSRAM to OPI PSRAM, and partition scheme to **Custom** using `partitions.csv`. Confirm flash/PSRAM mode and USB settings against your actual board documentation.
 4. Use the IDE's compile action. On first upload use a USB/serial connection and record the generated AP and administrator credentials from Serial Monitor at 115200 baud.
 5. Complete the hardware mapping and safety checks in [`docs/wiring.md`](docs/wiring.md) before connecting motor power or enabling any GPIO outputs.
@@ -28,7 +28,7 @@ The ESP32-S3 CAM model supplied in the order description is not sufficient to de
 ## Project structure
 
 ```text
-RoverFirmware.ino       startup and service loop
+ESP32-Camera-Rover-1.ino startup and service loop
 include/                board pins, defaults, pure drive-mixing math
 src/                    camera, network, portal, settings, and motor services
 tests/                  host-side drive-mixing tests
