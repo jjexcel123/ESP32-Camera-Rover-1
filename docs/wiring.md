@@ -22,7 +22,7 @@ The AliExpress product title/link and “ESP32-S3 N16R8 CAM” label do not uniq
 - Six distinct, output-capable motor GPIOs. Check for camera conflicts, flash/PSRAM use, USB/JTAG, boot strapping, and board peripherals.
 - Whether the reset button is active-low and which GPIO it uses before configuring `PIN_FACTORY_RESET`.
 
-The configured reset GPIO is checked for range and collisions with all configured motor/camera pins before firmware reads it. The firmware does not guess whether an arbitrary board button is active-low or safe to use during boot.
+The configured reset GPIO is checked for range, collisions with all configured motor/camera pins, and common ESP32-S3 boot-strapping GPIOs before firmware reads it. The firmware does not guess whether an arbitrary board button is active-low or safe to use during boot.
 
 Edit only the corresponding definitions in `include/BoardConfig.h`. Replace each `-1` with its verified GPIO. `PIN_MOTOR_ENA`/`PIN_MOTOR_ENB` drive PWM, and `PIN_MOTOR_IN1` through `PIN_MOTOR_IN4` drive the H-bridge direction inputs. All six assignments must be unique. The motor service remains disabled otherwise. The camera service remains disabled until its required pins are all assigned.
 

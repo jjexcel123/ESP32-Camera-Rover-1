@@ -36,5 +36,9 @@ int main() {
                                               14, optionalCamera, 2));
   assert(!PinValidation::factoryResetPinValid(50, validMotors, 6, validCamera,
                                               14, optionalCamera, 2));
+  assert(!PinValidation::factoryResetPinValid(0, validMotors, 6, validCamera,
+                                              14, optionalCamera, 2));
+  assert(!PinValidation::factoryResetPinValid(45, validMotors, 6, validCamera,
+                                              14, optionalCamera, 2));
   return 0;
 }

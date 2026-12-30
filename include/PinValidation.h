@@ -86,7 +86,9 @@ inline bool factoryResetPinValid(int resetPin,
   if (resetPin < 0) {
     return true;
   }
-  if (!validGpio(resetPin) || collide(&resetPin, 1, motorPins, motorCount) ||
+  if (!validGpio(resetPin) || resetPin == 0 || resetPin == 3 ||
+      resetPin == 45 || resetPin == 46 ||
+      collide(&resetPin, 1, motorPins, motorCount) ||
       collide(&resetPin, 1, requiredCameraPins, requiredCount) ||
       collide(&resetPin, 1, optionalCameraPins, optionalCount)) {
     return false;

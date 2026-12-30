@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 - Reset pin boot safety
+
+- Reject common ESP32-S3 boot-strapping GPIOs for the optional boot-held factory-reset button.
+
 ## 0.1.3 - Portal login and reset pin safety
 
 - Add an explicit page-session administrator login for fetch-based drive, settings, factory-reset, and OTA requests.

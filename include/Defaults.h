@@ -1,6 +1,6 @@
 #pragma once
 
-#define ROVER_VERSION "0.1.3"
+#define ROVER_VERSION "0.1.4"
 
 #define DEFAULT_MAX_SPEED_PERCENT 35
 #define MAX_ALLOWED_SPEED_PERCENT 70
