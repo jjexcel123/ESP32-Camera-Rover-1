@@ -4,7 +4,8 @@
 
 - Touch the joystick; speed scales with distance from its center. The live-speed slider scales the joystick command beneath the persistent maximum-speed cap.
 - Use direction buttons or WASD/arrow keys. Press Space or the STOP button for an immediate stop request.
-- Motor commands are authenticated. The first drive command may trigger the browser's admin login prompt.
+- Enter the administrator password in the Administrator section before driving or changing settings. The page keeps the credential in memory only until logout/page close.
+- Motor commands are authenticated. If a request receives an authentication error, the page asks you to log in again.
 - If fresh commands stop arriving, the independent motor-safety task sets both PWM outputs to zero after the configured command timeout. This remains active even while the portal is servicing a request.
 - Disconnecting the browser or Wi-Fi therefore stops the rover after the timeout; reboot always begins with zero motor output.
 

@@ -2,6 +2,7 @@
 #include <WiFi.h>
 #include "include/BoardConfig.h"
 #include "include/Defaults.h"
+#include "include/PinValidation.h"
 #include "src/SettingsStore.h"
 #include "src/MotorControl.h"
 #include "src/NetworkManager.h"
@@ -13,7 +14,21 @@ void setup() {
   delay(250);
   Serial.printf("\nRover firmware %s\n", ROVER_VERSION);
 
-  if (PIN_FACTORY_RESET >= 0) {
+  const int motorPins[] = {PIN_MOTOR_ENA, PIN_MOTOR_IN1, PIN_MOTOR_IN2,
+                           PIN_MOTOR_IN3, PIN_MOTOR_IN4, PIN_MOTOR_ENB};
+  const int requiredCameraPins[] = {
+      PIN_CAM_XCLK, PIN_CAM_SIOD, PIN_CAM_SIOC, PIN_CAM_D0, PIN_CAM_D1,
+      PIN_CAM_D2, PIN_CAM_D3, PIN_CAM_D4, PIN_CAM_D5, PIN_CAM_D6, PIN_CAM_D7,
+      PIN_CAM_VSYNC, PIN_CAM_HREF, PIN_CAM_PCLK};
+  const int optionalCameraPins[] = {PIN_CAM_PWDN, PIN_CAM_RESET};
+  const bool resetPinValid = PinValidation::factoryResetPinValid(
+      PIN_FACTORY_RESET, motorPins, sizeof(motorPins) / sizeof(motorPins[0]),
+      requiredCameraPins, sizeof(requiredCameraPins) / sizeof(requiredCameraPins[0]),
+      optionalCameraPins, sizeof(optionalCameraPins) / sizeof(optionalCameraPins[0]));
+  if (PIN_FACTORY_RESET >= 0 && !resetPinValid) {
+    Serial.println("Factory reset button disabled: its GPIO is invalid or conflicts with another function.");
+  }
+  if (PIN_FACTORY_RESET >= 0 && resetPinValid) {
     pinMode(PIN_FACTORY_RESET, INPUT_PULLUP);
     const uint32_t startedAt = millis();
     while (digitalRead(PIN_FACTORY_RESET) == LOW &&

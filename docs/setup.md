@@ -16,7 +16,7 @@ At first boot the device generates a unique SSID, WPA2 passphrase, and admin pas
 
 The AP starts in standalone mode. In the authenticated settings panel, configure an optional home Wi-Fi SSID/password to enable AP+station mode. The setup AP remains active. Changing saved settings restarts the rover. Passwords are write-only and never returned by the settings API.
 
-Drive commands and settings use HTTP Basic Authentication; browser login uses username `admin`. This project is intended for a trusted local rover network, not the public internet. HTTP does not encrypt credentials or video. Do not expose the AP or portal through a router or port forwarding.
+Drive commands, settings, resets, and firmware updates use HTTP Basic Authentication; enter the administrator password in the portal's Administrator section (username `admin`). Login credentials are held only in the current page session and are cleared on logout/page close. This project is intended for a trusted local rover network, not the public internet. HTTP does not encrypt credentials or video. Do not expose the AP or portal through a router or port forwarding.
 
 ## Local firmware update
 

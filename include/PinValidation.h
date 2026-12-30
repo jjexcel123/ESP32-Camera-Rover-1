@@ -79,4 +79,19 @@ inline bool cameraPinsValid(const int *requiredPins, size_t requiredCount,
          !collide(optionalPins, optionalCount, motorPins, motorCount);
 }
 
+inline bool factoryResetPinValid(int resetPin,
+                                 const int *motorPins, size_t motorCount,
+                                 const int *requiredCameraPins, size_t requiredCount,
+                                 const int *optionalCameraPins, size_t optionalCount) {
+  if (resetPin < 0) {
+    return true;
+  }
+  if (!validGpio(resetPin) || collide(&resetPin, 1, motorPins, motorCount) ||
+      collide(&resetPin, 1, requiredCameraPins, requiredCount) ||
+      collide(&resetPin, 1, optionalCameraPins, optionalCount)) {
+    return false;
+  }
+  return true;
+}
+
 }  // namespace PinValidation

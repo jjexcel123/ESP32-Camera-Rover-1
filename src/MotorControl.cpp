@@ -194,11 +194,11 @@ void tick() {
   if (!driverReady) {
     return;
   }
-  const uint32_t now = millis();
   float outputLeft = 0.0f;
   float outputRight = 0.0f;
   bool shouldApply = false;
   portENTER_CRITICAL(&motorMux);
+  const uint32_t now = millis();
   if (stopPending) {
     stopPending = false;
     targetLeft = 0.0f;

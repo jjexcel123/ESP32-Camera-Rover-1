@@ -31,6 +31,10 @@ small,.muted{color:#9ca3af}.status{min-height:1.4em}
 @media(max-width:540px){.drive{grid-template-columns:1fr}.settings{grid-template-columns:1fr}}
 </style></head><body>
 <header class="row"><h1>Rover control</h1><button id="settingsToggle">Settings</button></header>
+<section><div class="row"><h2>Administrator</h2><button id="logout" type="button" hidden>Log out</button></div>
+<form id="loginForm" class="row"><label style="flex:1">Admin password
+<input id="loginPassword" type="password" autocomplete="current-password" minlength="12" required></label>
+<button type="submit">Log in</button></form><div id="loginStatus" class="status muted" role="status">Log in to enable driving, settings, and updates.</div></section>
 <section><div class="row"><h2>Live camera</h2><button id="videoToggle">Start video</button></div>
 <img id="video" class="video" alt="Camera stream is stopped">
 <small>MJPEG uses local Wi-Fi bandwidth; stop video if controls feel delayed.</small></section>
@@ -71,14 +75,48 @@ small,.muted{color:#9ca3af}.status{min-height:1.4em}
 </section>
 <script>
 const statusEl=document.querySelector('#status'),joy=document.querySelector('#joy'),knob=document.querySelector('#knob');
-let x=0,y=0,active=false,videoOn=false,lastSend=0,speedScale=1;
+let x=0,y=0,active=false,videoOn=false,lastSend=0,speedScale=1,authHeader='';
 function setStatus(s){statusEl.textContent=s}
+function setLoginStatus(s){document.querySelector('#loginStatus').textContent=s}
+function apiFetch(url,options={}){
+  const headers=new Headers(options.headers||{});
+  if(authHeader)headers.set('Authorization',authHeader);
+  return fetch(url,{...options,headers});
+}
+function makeAdminAuth(password){
+  const bytes=new TextEncoder().encode('admin:'+password);
+  let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
+  return 'Basic '+btoa(binary);
+}
+function authRequired(){
+  authHeader='';document.querySelector('#logout').hidden=true;
+  setLoginStatus('Authentication required. Enter the administrator password.');
+  document.querySelector('#loginPassword').focus();
+}
+document.querySelector('#loginForm').onsubmit=async e=>{
+  e.preventDefault();const password=document.querySelector('#loginPassword').value;
+  let candidate;
+  try{candidate=makeAdminAuth(password);}catch(err){setLoginStatus('Could not encode administrator password.');return;}
+  try{
+    const r=await fetch('/api/settings',{headers:{'Authorization':candidate}});
+    if(r.status===401){setLoginStatus('Incorrect administrator password.');return;}
+    if(!r.ok)throw Error(r.status);
+    authHeader=candidate;document.querySelector('#loginPassword').value='';
+    document.querySelector('#logout').hidden=false;setLoginStatus('Logged in for this page session.');
+    setStatus('Administrator authenticated.');
+  }catch(err){setLoginStatus('Could not contact rover: '+err.message);}
+};
+document.querySelector('#logout').onclick=async()=>{
+  await MotorStopRequest();authHeader='';document.querySelector('#logout').hidden=true;
+  setLoginStatus('Logged out.');
+};
+function MotorStopRequest(){return apiFetch('/api/stop',{method:'POST'}).catch(()=>{});}
 async function sendDrive(force=false){
   const now=Date.now(); if(!force&&now-lastSend<90)return; lastSend=now;
-  try{const r=await fetch('/api/drive',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  try{const r=await apiFetch('/api/drive',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
     body:new URLSearchParams({x:String(x*speedScale),y:String(y*speedScale)})}); if(!r.ok)throw Error(r.status);
     const d=await r.json();setStatus(d.motorReady?'Controls active':'Pin map required: motor output disabled');
-  }catch(e){setStatus('Control request failed; rover stops on timeout.');}
+  }catch(e){if(String(e.message)==='401')authRequired();else setStatus('Control request failed; rover stops on timeout.');}
 }
 function point(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const radius=r.width*.34,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>radius?radius/len:1;
@@ -99,23 +137,34 @@ document.addEventListener('keydown',e=>{if(e.repeat||e.target.matches('input,tex
   else if(k===' '){x=y=0;active=false;}else return;e.preventDefault();sendDrive(true)});
 document.addEventListener('keyup',e=>{if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(e.key.toLowerCase())){x=y=0;active=false;sendDrive(true)}});
 setInterval(()=>{if(active)sendDrive(true)},120);
-window.addEventListener('pagehide',()=>{fetch('/api/stop',{method:'POST',keepalive:true})});
+window.addEventListener('pagehide',()=>{apiFetch('/api/stop',{method:'POST',keepalive:true})});
 document.querySelector('#speed').addEventListener('input',e=>{speedScale=e.target.value/100;document.querySelector('#speedOut').value=e.target.value+'%';if(active)sendDrive(true)});
 document.querySelector('#videoToggle').onclick=()=>{videoOn=!videoOn;const img=document.querySelector('#video');
   if(videoOn){img.src=`http://${location.hostname}:81/stream`;document.querySelector('#videoToggle').textContent='Stop video';}
   else{img.src='';document.querySelector('#videoToggle').textContent='Start video';}};
 document.querySelector('#settingsToggle').onclick=async()=>{
   const panel=document.querySelector('#settingsPanel');panel.hidden=!panel.hidden;if(panel.hidden)return;
-  try{const r=await fetch('/api/settings');if(!r.ok)throw Error(r.status);const s=await r.json();
+  try{const r=await apiFetch('/api/settings');if(r.status===401){authRequired();return;}if(!r.ok)throw Error(r.status);const s=await r.json();
     const f=document.querySelector('#settingsForm');for(const [k,v] of Object.entries(s)){if(f.elements[k]){if(k==='invertLeft'||k==='invertRight')f.elements[k].checked=v;else f.elements[k].value=v;}}
-  }catch(e){setStatus('Settings require admin login or could not be loaded.');}};
+  }catch(e){setStatus('Settings could not be loaded: '+e.message);}};
 document.querySelector('#settingsForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,d=new FormData(f);
   const body=new URLSearchParams();for(const k of ['apSsid','apPassword','adminPassword','maxSpeed','commandTimeoutMs','rampPercentPerTick','leftTrimPercent','rightTrimPercent','cameraQuality','cameraSize','homeSsid','homePassword'])
     if(d.has(k))body.set(k,d.get(k));for(const k of ['invertLeft','invertRight','clearHome','openHome'])body.set(k,d.has(k)?'1':'0');
-  try{const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+  try{const r=await apiFetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+    if(r.status===401){authRequired();return;}
     if(!r.ok)throw Error(await r.text());alert('Settings saved. Rover is restarting.');}catch(err){alert('Could not save settings: '+err.message);}};
+document.querySelector('#updateForm').onsubmit=async e=>{
+  e.preventDefault();if(!authHeader){authRequired();return;}
+  const form=e.currentTarget,button=form.querySelector('button[type=submit]');
+  button.disabled=true;button.textContent='Uploading…';
+  try{const r=await apiFetch('/update',{method:'POST',body:new FormData(form)});
+    const message=await r.text();if(r.status===401){authRequired();throw Error('Administrator authentication required.');}
+    if(!r.ok)throw Error(message);
+    setLoginStatus('Firmware uploaded successfully; rover is rebooting.');
+  }catch(err){alert('Firmware update failed: '+err.message);button.disabled=false;button.textContent='Upload firmware';}
+};
 document.querySelector('#resetForm').onsubmit=async e=>{e.preventDefault();if(!confirm('Factory reset settings and reboot?'))return;
-  try{await fetch('/api/factory-reset',{method:'POST'});setStatus('Resetting. New credentials will be printed to Serial.');}catch(err){setStatus('Reset request failed.');}};
+  try{const r=await apiFetch('/api/factory-reset',{method:'POST'});if(r.status===401){authRequired();return;}if(!r.ok)throw Error(await r.text());setStatus('Resetting. New credentials will be printed to Serial.');}catch(err){setStatus('Reset request failed: '+err.message);}};
 fetch('/api/status').then(r=>r.json()).then(d=>{document.querySelector('#speed').max=100;setStatus((d.motorReady?'Connected; motor control enabled':'Connected; motor output disabled until pin map is configured')+(!d.cameraReady?' | camera disabled until pin map is configured':'')+(d.staConnected?' | Home Wi-Fi: '+d.staIp:''));}).catch(()=>setStatus('Waiting for rover…'));
 </script></body></html>
 )ROVERPAGE";

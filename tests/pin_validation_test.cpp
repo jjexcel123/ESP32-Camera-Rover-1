@@ -26,5 +26,15 @@ int main() {
   const int badOptional[] = {-1, 50};
   assert(!PinValidation::cameraPinsValid(validCamera, 14, badOptional, 2,
                                          validMotors, 6));
+  assert(PinValidation::factoryResetPinValid(-1, validMotors, 6, validCamera,
+                                             14, optionalCamera, 2));
+  assert(PinValidation::factoryResetPinValid(24, validMotors, 6, validCamera,
+                                             14, optionalCamera, 2));
+  assert(!PinValidation::factoryResetPinValid(4, validMotors, 6, validCamera,
+                                              14, optionalCamera, 2));
+  assert(!PinValidation::factoryResetPinValid(12, validMotors, 6, validCamera,
+                                              14, optionalCamera, 2));
+  assert(!PinValidation::factoryResetPinValid(50, validMotors, 6, validCamera,
+                                              14, optionalCamera, 2));
   return 0;
 }

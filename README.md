@@ -1,6 +1,6 @@
 # RoverFirmware
 
-Version `0.1.2` starter firmware for a two-motor ESP32-S3/OV2640 rover using an L298N.
+Version `0.1.3` starter firmware for a two-motor ESP32-S3/OV2640 rover using an L298N.
 
 **Hardware-specific GPIO assignments are deliberately unconfigured.** All motor and camera pins are `-1` in [`include/BoardConfig.h`](include/BoardConfig.h), which disables those outputs safely until you verify the exact board pinout. The AP, portal, settings, UI, and OTA code can be built independently of that mapping.
 
@@ -13,6 +13,8 @@ Version `0.1.2` starter firmware for a two-motor ESP32-S3/OV2640 rover using an 
 - Camera and motor GPIO maps are checked for duplicates and cross-service collisions before either hardware service starts.
 - OV2640 MJPEG server on port 81, with conservative QVGA default and configurable VGA/SVGA modes.
 - NVS settings, generated first-boot credentials, authenticated settings and firmware upload, and web factory reset.
+- Explicit in-page admin login for authenticated fetch-based controls/settings and OTA upload.
+- Physical factory-reset GPIO is checked against configured motor and camera assignments before use.
 - Two OTA application slots using the included 16 MB partition table.
 
 ## First build

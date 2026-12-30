@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 - Portal login and reset pin safety
+
+- Add an explicit page-session administrator login for fetch-based drive, settings, factory-reset, and OTA requests.
+- Use UTF-8-safe Basic Authentication header construction and stop the rover before logout.
+- Reject a factory-reset pin that is invalid or overlaps a motor or camera assignment.
+- Evaluate the drive timeout timestamp while holding the motor state lock.
+
 ## 0.1.2 - Arduino sketch layout
 
 - Name the root sketch after the repository so Arduino IDE can open the root folder as a sketch.
