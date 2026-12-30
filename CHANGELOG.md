@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7 - Immediate stop control
+
+- Route the STOP button and Space key through the immediate-stop API instead of the ramped zero-speed drive command.
+
 ## 0.1.6 - Basic authentication header handling
 
 - Collect the `Authorization` request header required by Arduino-ESP32 `WebServer::authenticate`.

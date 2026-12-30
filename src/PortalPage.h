@@ -110,7 +110,12 @@ document.querySelector('#logout').onclick=async()=>{
   await MotorStopRequest();authHeader='';document.querySelector('#logout').hidden=true;
   setLoginStatus('Logged out.');
 };
-function MotorStopRequest(){return apiFetch('/api/stop',{method:'POST'}).catch(()=>{});}
+async function MotorStopRequest(){
+  try{const r=await apiFetch('/api/stop',{method:'POST'});
+    if(r.status===401)authRequired();
+    else if(!r.ok)setStatus('Stop request failed; rover stops on timeout.');
+  }catch(e){setStatus('Stop request failed; rover stops on timeout.');}
+}
 async function sendDrive(force=false){
   const now=Date.now(); if(!force&&now-lastSend<90)return; lastSend=now;
   try{const r=await apiFetch('/api/drive',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
@@ -127,14 +132,14 @@ joy.addEventListener('pointermove',e=>{if(joy.hasPointerCapture(e.pointerId))poi
 function releaseJoy(){active=false;x=y=0;knob.style.transform='';sendDrive(true)}
 joy.addEventListener('pointerup',releaseJoy);joy.addEventListener('pointercancel',releaseJoy);
 document.querySelectorAll('#pad button').forEach(b=>{
-  const down=e=>{e.preventDefault();active=true;if(b.dataset.stop){x=y=0;}else{x=+b.dataset.x;y=+b.dataset.y;}sendDrive(true)};
+  const down=e=>{e.preventDefault();if(b.dataset.stop){active=false;x=y=0;MotorStopRequest();return;}active=true;x=+b.dataset.x;y=+b.dataset.y;sendDrive(true)};
   const up=e=>{e.preventDefault();active=false;x=y=0;sendDrive(true)};
   b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',e=>{if(active)up(e)});
 });
 document.addEventListener('keydown',e=>{if(e.repeat||e.target.matches('input,textarea,select'))return;const k=e.key.toLowerCase();
   if(['arrowup','w'].includes(k)){x=0;y=1;active=true;}else if(['arrowdown','s'].includes(k)){x=0;y=-1;active=true;}
   else if(['arrowleft','a'].includes(k)){x=-1;y=0;active=true;}else if(['arrowright','d'].includes(k)){x=1;y=0;active=true;}
-  else if(k===' '){x=y=0;active=false;}else return;e.preventDefault();sendDrive(true)});
+  else if(k===' '){x=y=0;active=false;e.preventDefault();MotorStopRequest();return;}else return;e.preventDefault();sendDrive(true)});
 document.addEventListener('keyup',e=>{if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(e.key.toLowerCase())){x=y=0;active=false;sendDrive(true)}});
 setInterval(()=>{if(active)sendDrive(true)},120);
 window.addEventListener('pagehide',()=>{apiFetch('/api/stop',{method:'POST',keepalive:true})});
