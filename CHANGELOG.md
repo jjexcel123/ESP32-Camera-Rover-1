@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 - One-command host checks
+
+- Add a single host test runner for drive math, pin mapping, settings, and OTA partition checks.
+
 ## 0.1.4 - Reset pin boot safety
 
 - Reject common ESP32-S3 boot-strapping GPIOs for the optional boot-held factory-reset button.

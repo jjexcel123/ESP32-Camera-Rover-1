@@ -1,6 +1,6 @@
-# RoverFirmware
+# ESP32 Camera Rover
 
-Version `0.1.4` starter firmware for a two-motor ESP32-S3/OV2640 rover using an L298N.
+Version `0.1.5` starter firmware for a two-motor ESP32-S3/OV2640 rover using an L298N.
 
 **Hardware-specific GPIO assignments are deliberately unconfigured.** All motor and camera pins are `-1` in [`include/BoardConfig.h`](include/BoardConfig.h), which disables those outputs safely until you verify the exact board pinout. The AP, portal, settings, UI, and OTA code can be built independently of that mapping.
 
@@ -33,7 +33,7 @@ The ESP32-S3 CAM model supplied in the order description is not sufficient to de
 ESP32-Camera-Rover-1.ino startup and service loop
 include/                board pins, defaults, pure drive-mixing math
 src/                    camera, network, portal, settings, and motor services
-tests/                  host-side drive-mixing tests
+tests/                  host-side logic and settings tests
 docs/                   wiring, setup, operation, and recovery
 partitions.csv          16 MB layout with two 6 MB OTA app slots
 CHANGELOG.md            release history
@@ -41,15 +41,8 @@ CHANGELOG.md            release history
 
 See [`docs/setup.md`](docs/setup.md) for build, captive-portal, and OTA instructions. Hardware testing remains necessary; no software build can verify an unprovided pinout or power design.
 
-Host-side drive, pin-map validation, trim-validation, settings-persistence, and settings-JSON tests can be run with:
+Run all host-side drive, pin-map, settings, and OTA partition checks from the repository root with:
 
 ```sh
-g++ -std=c++17 -Wall -Wextra -Werror -Iinclude tests/control_math_test.cpp -o /tmp/rover-control-math-test
-/tmp/rover-control-math-test
-g++ -std=c++17 -Wall -Wextra -Werror -Iinclude tests/pin_validation_test.cpp -o /tmp/rover-pin-validation-test
-/tmp/rover-pin-validation-test
-g++ -std=c++17 -Wall -Wextra -Werror -Itests/stubs -Iinclude -Isrc tests/settings_validation_test.cpp -o /tmp/rover-settings-validation-test
-/tmp/rover-settings-validation-test
-g++ -std=c++17 -Wall -Wextra -Werror -Itests/stubs -Iinclude -Isrc tests/settings_persistence_test.cpp src/SettingsStore.cpp -o /tmp/rover-settings-persistence-test
-/tmp/rover-settings-persistence-test
+./tests/run-host-tests.sh
 ```
