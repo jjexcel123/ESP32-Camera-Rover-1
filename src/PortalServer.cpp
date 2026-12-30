@@ -330,7 +330,7 @@ void handleNotFound() {
 
 namespace PortalServer {
 void begin() {
-  const char *headers[] = {"Origin", "Host"};
+  const char *headers[] = {"Origin", "Host", "Authorization"};
   server.collectHeaders(headers, sizeof(headers) / sizeof(headers[0]));
   server.on("/", HTTP_GET, handleRoot);
   server.on("/api/status", HTTP_GET, handleStatus);

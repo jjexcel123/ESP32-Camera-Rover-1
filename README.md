@@ -1,6 +1,6 @@
 # ESP32 Camera Rover
 
-Version `0.1.5` starter firmware for a two-motor ESP32-S3/OV2640 rover using an L298N.
+Version `0.1.6` starter firmware for a two-motor ESP32-S3/OV2640 rover using an L298N.
 
 **Hardware-specific GPIO assignments are deliberately unconfigured.** All motor and camera pins are `-1` in [`include/BoardConfig.h`](include/BoardConfig.h), which disables those outputs safely until you verify the exact board pinout. The AP, portal, settings, UI, and OTA code can be built independently of that mapping.
 

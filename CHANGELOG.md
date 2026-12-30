@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 - Basic authentication header handling
+
+- Collect the `Authorization` request header required by Arduino-ESP32 `WebServer::authenticate`.
+
 ## 0.1.5 - One-command host checks
 
 - Add a single host test runner for drive math, pin mapping, settings, and OTA partition checks.
