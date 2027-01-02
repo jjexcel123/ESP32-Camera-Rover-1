@@ -69,7 +69,7 @@ void streamTask(void *) {
 namespace CameraService {
 bool begin() {
   if (!requiredCameraPinsAreConfigured()) {
-    Serial.println("Camera disabled: assign its verified OV2640 GPIO map in BoardConfig.h.");
+    Serial.println("Camera disabled: assign its verified GPIO map in BoardConfig.h.");
     return false;
   }
 
@@ -115,7 +115,7 @@ bool begin() {
     Serial.println("Camera stream task could not be started.");
     return false;
   }
-  Serial.println("OV2640 MJPEG stream ready at http://192.168.4.1:81/stream");
+  Serial.println("Camera MJPEG stream ready at http://192.168.4.1:81/stream");
   return true;
 }
 

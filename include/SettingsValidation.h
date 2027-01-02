@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Arduino.h>
 #include <cstdint>
 #include <cstdlib>
 
@@ -16,6 +17,11 @@ inline bool parseTrimPercent(const char *text, uint8_t &percent) {
   }
   percent = static_cast<uint8_t>(parsed);
   return true;
+}
+
+inline bool validHomeWifiPassword(const String &password) {
+  return password.isEmpty() ||
+         (password.length() >= 8 && password.length() <= 63);
 }
 
 }  // namespace SettingsValidation

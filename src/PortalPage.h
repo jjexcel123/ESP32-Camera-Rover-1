@@ -61,7 +61,7 @@ small,.muted{color:#9ca3af}.status{min-height:1.4em}
 <option value="1">VGA (640×480)</option><option value="2">SVGA (800×600)</option></select></label>
 <label>Camera JPEG quality (lower is better)<input name="cameraQuality" type="number" min="10" max="30"></label>
 <label class="wide">Home Wi-Fi SSID<input name="homeSsid" maxlength="32"></label>
-<label class="wide">Home Wi-Fi password<input name="homePassword" type="password" maxlength="63" placeholder="Blank keeps current"></label>
+<label class="wide">Home Wi-Fi password<input name="homePassword" type="password" minlength="8" maxlength="63" placeholder="Blank keeps current"></label>
 <label><input name="clearHome" type="checkbox" value="1"> Clear saved home Wi-Fi</label>
 <label><input name="openHome" type="checkbox" value="1"> Home Wi-Fi is open (no password)</label>
 <label><input name="invertLeft" type="checkbox" value="1"> Invert left motor</label>
@@ -133,7 +133,7 @@ function releaseJoy(){active=false;x=y=0;knob.style.transform='';sendDrive(true)
 joy.addEventListener('pointerup',releaseJoy);joy.addEventListener('pointercancel',releaseJoy);
 document.querySelectorAll('#pad button').forEach(b=>{
   const down=e=>{e.preventDefault();if(b.dataset.stop){active=false;x=y=0;MotorStopRequest();return;}active=true;x=+b.dataset.x;y=+b.dataset.y;sendDrive(true)};
-  const up=e=>{e.preventDefault();active=false;x=y=0;sendDrive(true)};
+  const up=e=>{e.preventDefault();active=false;x=y=0;if(!b.dataset.stop)sendDrive(true)};
   b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',e=>{if(active)up(e)});
 });
 document.addEventListener('keydown',e=>{if(e.repeat||e.target.matches('input,textarea,select'))return;const k=e.key.toLowerCase();

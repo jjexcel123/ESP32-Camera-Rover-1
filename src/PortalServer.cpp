@@ -229,8 +229,9 @@ void handleSaveSettings() {
       return;
     }
   }
-  if (candidate.homeSsid.length() > 32 || candidate.homePassword.length() > 63) {
-    sendJson(400, "{\"error\":\"home Wi-Fi fields are too long\"}");
+  if (candidate.homeSsid.length() > 32 ||
+      !SettingsValidation::validHomeWifiPassword(candidate.homePassword)) {
+    sendJson(400, "{\"error\":\"home Wi-Fi SSID must be at most 32 characters and password must be blank or 8 to 63 characters\"}");
     return;
   }
   candidate.invertLeft = server.hasArg("invertLeft") && server.arg("invertLeft") == "1";
