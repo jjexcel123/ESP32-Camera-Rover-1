@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.10 - L298N GPIO mapping
+
+- Assign motor enable and direction signals to GPIO1, 2, 14, and SD-slot GPIO38-40.
+- Document that the SD slot must remain unused with this mapping.
+
+## 0.1.9 - Camera board pin map
+
+- Configure the supplied ESP32-S3-WROOM CAM camera GPIO set using its common signal mapping.
+- Reject GPIO35-37, reserved for this board's PSRAM, in motor, camera, and reset pin validation.
+
+## 0.1.8 - Home Wi-Fi password validation
+
+- Reject non-empty home Wi-Fi passwords shorter than WPA2's 8-character minimum in portal updates and saved settings.
+- Avoid sending a redundant zero-drive command after the STOP button is released.
+
 ## 0.1.7 - Immediate stop control
 
 - Route the STOP button and Space key through the immediate-stop API instead of the ramped zero-speed drive command.
@@ -36,7 +51,7 @@
 
 ## 0.1.0 - Initial implementation
 
-- Added an Arduino IDE ESP32-S3 project with separately configurable six-signal L298N and OV2640 pins.
+- Added an Arduino IDE ESP32-S3 project with separately configurable six-signal L298N and camera pins.
 - Added safe-by-default disabled motor/camera outputs, joystick/buttons/keyboard UI, PWM mixing, motor watchdog, ramp, trims, and inversions.
 - Added WPA2 AP, captive DNS and portal, optional home Wi-Fi, persisted settings, generated first-boot credentials, admin authentication, local OTA upload, and MJPEG streaming.
 - Added 16 MB OTA partition table, setup/wiring/operations docs, and host tests for drive mixing.

@@ -3,6 +3,7 @@
 #include <Preferences.h>
 #include <esp_system.h>
 #include "../include/Defaults.h"
+#include "../include/SettingsValidation.h"
 
 namespace {
 constexpr char kNamespace[] = "rover";
@@ -83,7 +84,8 @@ bool loadOrProvision() {
     if (!requiredKeysExist || settings.apSsid.isEmpty() || settings.apSsid.length() > 32 ||
         settings.apPassword.length() < 8 || settings.apPassword.length() > 63 ||
         settings.adminPassword.length() < 12 || settings.adminPassword.length() > 64 ||
-        settings.homeSsid.length() > 32 || settings.homePassword.length() > 63) {
+        settings.homeSsid.length() > 32 ||
+        !SettingsValidation::validHomeWifiPassword(settings.homePassword)) {
       Serial.println("ERROR: saved Wi-Fi/admin credentials are invalid; refusing startup.");
       return false;
     }
@@ -123,7 +125,8 @@ bool save() {
   if (settings.apSsid.isEmpty() || settings.apSsid.length() > 32 ||
       settings.apPassword.length() < 8 || settings.apPassword.length() > 63 ||
       settings.adminPassword.length() < 12 || settings.adminPassword.length() > 64 ||
-      settings.homeSsid.length() > 32 || settings.homePassword.length() > 63) {
+      settings.homeSsid.length() > 32 ||
+      !SettingsValidation::validHomeWifiPassword(settings.homePassword)) {
     return false;
   }
   settings.maxSpeedPercent = constrain(settings.maxSpeedPercent, 1, MAX_ALLOWED_SPEED_PERCENT);

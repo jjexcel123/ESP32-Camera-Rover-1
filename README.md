@@ -1,8 +1,8 @@
 # ESP32 Camera Rover
 
-Version `0.1.7` starter firmware for a two-motor ESP32-S3/OV2640 rover using an L298N.
+Version `0.1.10` starter firmware for a two-motor ESP32-S3 camera rover using an L298N.
 
-**Hardware-specific GPIO assignments are deliberately unconfigured.** All motor and camera pins are `-1` in [`include/BoardConfig.h`](include/BoardConfig.h), which disables those outputs safely until you verify the exact board pinout. The AP, portal, settings, UI, and OTA code can be built independently of that mapping.
+The default L298N map in [`include/BoardConfig.h`](include/BoardConfig.h) assigns `ENA/IN1/IN2/IN3/IN4/ENB` to GPIO `1/2/14/38/39/40`. GPIO38-40 are SD-slot signals, so this mapping requires leaving the SD slot unused. Confirm the wiring before powering motors. The camera map uses the supplied GPIO set and common ESP32-S3-WROOM CAM signal mapping; verify camera operation with motor power disconnected.
 
 ## Features
 
@@ -11,7 +11,7 @@ Version `0.1.7` starter firmware for a two-motor ESP32-S3/OV2640 rover using an 
 - All six L298N signals are separately assigned; PWM is applied to `ENA` and `ENB`.
 - Motor output is disabled until six unique GPIOs are configured. Commands have a short configurable timeout, immediate stop, conservative output cap, configurable acceleration, trim, and direction inversion.
 - Camera and motor GPIO maps are checked for duplicates and cross-service collisions before either hardware service starts.
-- OV2640 MJPEG server on port 81, with conservative QVGA default and configurable VGA/SVGA modes.
+- Camera MJPEG server on port 81, with conservative QVGA default and configurable VGA/SVGA modes.
 - NVS settings, generated first-boot credentials, authenticated settings and firmware upload, and web factory reset.
 - Explicit in-page admin login for authenticated fetch-based controls/settings and OTA upload.
 - Physical factory-reset GPIO is checked against configured motor and camera assignments before use.
@@ -25,7 +25,7 @@ Version `0.1.7` starter firmware for a two-motor ESP32-S3/OV2640 rover using an 
 4. Use the IDE's compile action. On first upload use a USB/serial connection and record the generated AP and administrator credentials from Serial Monitor at 115200 baud.
 5. Complete the hardware mapping and safety checks in [`docs/wiring.md`](docs/wiring.md) before connecting motor power or enabling any GPIO outputs.
 
-The ESP32-S3 CAM model supplied in the order description is not sufficient to determine its camera GPIO map. Do not copy a pin map from a visually similar board. The initial firmware intentionally reports camera/motors unavailable until valid mappings are set.
+The supplied board photos appear to show an ESP32-S3-WROOM CAM board and a camera flex marked `TY-OV3660`, differing from the originally described OV2640. The supplied camera GPIO set matches the common ESP32-S3-WROOM CAM camera map; the exact board revision and sensor are still unconfirmed. See [`docs/wiring.md`](docs/wiring.md) before powering motors.
 
 ## Project structure
 
